@@ -65,4 +65,21 @@ async function checkMonitor(monitor) {
   return result;
 }
 
-module.exports = { pingUrl, checkMonitor };
+// called by cron every minute: only checks monitors that are actually due
+async function runDueChecks() {
+  const monitors = await Monitor.find({ isActive: true });
+  const now = Date.now();
+
+  const due = monitors.filter((m) => {
+    if (!m.lastCheckedAt) return true; // never checked yet
+    const waitMs = m.intervalMinutes * 60 * 1000;
+    return now - m.lastCheckedAt.getTime() >= waitMs - 5000; // 5s wiggle room
+  });
+
+  await Promise.all(
+    due.map((m) =>
+      checkMonitor(m).catch((err) => console.error(`Check failed for ${m.name}:`, err.message))
+    )
+  );
+}
+module.exports = { pingUrl, checkMonitor, runDueChecks };
