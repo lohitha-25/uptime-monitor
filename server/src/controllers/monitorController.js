@@ -44,7 +44,7 @@ exports.createMonitor = async (req, res, next) => {
       return res.status(400).json({ message: `Limit reached: max ${MAX_MONITORS} monitors` });
     }
 
-    const { name, url, intervalMinutes } = req.body;
+    const { name, url, intervalMinutes } = req.body || {};
     const monitor = await Monitor.create({ name, url, intervalMinutes });
     res.status(201).json(monitor);
   } catch (err) {
@@ -53,12 +53,18 @@ exports.createMonitor = async (req, res, next) => {
 };
 
 // PUT /api/monitors/:id - update allowed fields only
+// PUT /api/monitors/:id - update allowed fields only
 exports.updateMonitor = async (req, res, next) => {
   try {
+    const body = req.body || {};
     const updates = {};
     ['name', 'url', 'intervalMinutes', 'isActive'].forEach((field) => {
-      if (req.body[field] !== undefined) updates[field] = req.body[field];
+      if (body[field] !== undefined) updates[field] = body[field];
     });
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: 'No valid fields to update' });
+    }
 
     const monitor = await Monitor.findByIdAndUpdate(req.params.id, updates, {
       new: true,
