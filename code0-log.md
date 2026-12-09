@@ -16,3 +16,4 @@
   file is named Check.js with a capital C, then ran my own test with bad values
   (status 'maybe', statusCode 99, responseTimeMs -5) and saw them rejected
 - Final result: Check.js updated and committed
+Add entry 3 from my earlier message to code0-log.md, but only keep the "applied" lines you actually did. You did apply the body safety and the empty-update check.
