@@ -1,4 +1,7 @@
 const axios = require('axios');
+const Monitor = require('../models/Monitor');
+const Check = require('../models/Check');
+const Incident = require('../models/Incident');
 
 const TIMEOUT_MS = 10000;
 
@@ -28,4 +31,38 @@ async function pingUrl(url) {
   }
 }
 
-module.exports = { pingUrl };
+// check one monitor, save the result, and open/close incidents
+async function checkMonitor(monitor) {
+  const result = await pingUrl(monitor.url);
+
+  // 1. save this check
+  await Check.create({ monitor: monitor._id, ...result });
+
+  const wasDown = monitor.currentStatus === 'down';
+
+  // 2. site just went down -> open an incident (never two at once)
+  if (result.status === 'down' && !wasDown) {
+    const alreadyOpen = await Incident.findOne({ monitor: monitor._id, status: 'open' });
+    if (!alreadyOpen) {
+      await Incident.create({ monitor: monitor._id, reason: result.error });
+    }
+  }
+
+  // 3. site came back -> close the open incident
+  if (result.status === 'up' && wasDown) {
+    await Incident.updateMany(
+      { monitor: monitor._id, status: 'open' },
+      { status: 'resolved', resolvedAt: new Date() }
+    );
+  }
+
+  // 4. remember the latest status on the monitor
+  await Monitor.updateOne(
+    { _id: monitor._id },
+    { currentStatus: result.status, lastCheckedAt: new Date() }
+  );
+
+  return result;
+}
+
+module.exports = { pingUrl, checkMonitor };
