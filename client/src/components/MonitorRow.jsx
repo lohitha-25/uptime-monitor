@@ -9,7 +9,11 @@ export default function MonitorRow({ monitor, onDelete }) {
       <td>{name}</td>
       <td>{url}</td>
       <td>{intervalMinutes} min</td>
-      <td>{lastCheckedAt ? new Date(lastCheckedAt).toLocaleString() : "-"}</td>
+      <td>
+        {lastCheckedAt && !isNaN(new Date(lastCheckedAt))
+          ? new Date(lastCheckedAt).toLocaleString()
+          : "-"}
+      </td>
       <td><button className="danger" onClick={() => onDelete(_id)}>Delete</button></td>
     </tr>
   );

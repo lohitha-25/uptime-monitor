@@ -11,6 +11,7 @@ export default function Dashboard() {
   const fetchMonitors = useCallback(async () => {
     try {
       const { data } = await api.get("/monitors");
+      if (!Array.isArray(data)) throw new Error("Unexpected response");
       setMonitors(data);
       setError("");
     } catch (err) {
@@ -31,6 +32,7 @@ export default function Dashboard() {
     try {
       await api.delete(`/monitors/${id}`);
       setMonitors((prev) => prev.filter((m) => m._id !== id));
+      setError("");
     } catch (err) {
       setError(err.response?.data?.message || "Delete failed");
     }
@@ -55,7 +57,7 @@ export default function Dashboard() {
       {loading ? (
         <p>Loading...</p>
       ) : monitors.length === 0 ? (
-        <p>No monitors yet. Add your first one above.</p>
+        !error && <p>No monitors yet. Add your first one above.</p>
       ) : (
         <div className="card">
           <table>
