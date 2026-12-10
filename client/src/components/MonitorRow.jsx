@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function MonitorRow({ monitor, onDelete }) {
   const { _id, name, url, currentStatus, intervalMinutes, lastCheckedAt } = monitor;
 
@@ -6,7 +8,7 @@ export default function MonitorRow({ monitor, onDelete }) {
   return (
     <tr>
       <td><span className={`badge ${currentStatus}`}>{label}</span></td>
-      <td>{name}</td>
+      <td><Link to={`/monitors/${_id}`}>{name}</Link></td>
       <td>{url}</td>
       <td>{intervalMinutes} min</td>
       <td>
