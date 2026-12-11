@@ -26,10 +26,10 @@ exports.updatePostmortem = async (req, res, next) => {
     }
 
     const incident = await Incident.findByIdAndUpdate(
-      req.params.id,
-      { postmortem },
-      { new: true, runValidators: true }
-    );
+  req.params.id,
+  { postmortem },
+  { returnDocument: 'after', runValidators: true }
+);
 
     if (!incident) {
       return res.status(404).json({ message: 'Incident not found' });

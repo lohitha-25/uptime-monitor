@@ -66,11 +66,10 @@ exports.updateMonitor = async (req, res, next) => {
       return res.status(400).json({ message: 'No valid fields to update' });
     }
 
-    const monitor = await Monitor.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
-      runValidators: true,
-    });
-
+   const monitor = await Monitor.findByIdAndUpdate(req.params.id, updates, {
+  returnDocument: 'after',
+  runValidators: true,
+});
     if (!monitor) {
       return res.status(404).json({ message: 'Monitor not found' });
     }
