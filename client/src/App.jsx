@@ -1,3 +1,4 @@
+import Incidents from "./pages/Incidents";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import MonitorDetail from "./pages/MonitorDetail";
@@ -8,6 +9,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/monitors/:id" element={<MonitorDetail />} />
+        <Route path="/incidents" element={<Incidents />} /> 
       </Routes>
     </BrowserRouter>
   );

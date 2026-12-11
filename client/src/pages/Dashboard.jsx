@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import api from "../api/axios";
 import MonitorForm from "../components/MonitorForm";
 import MonitorRow from "../components/MonitorRow";
@@ -43,7 +44,10 @@ export default function Dashboard() {
 
   return (
     <div className="container">
-      <header className="topbar"><h2>Uptime Monitor</h2></header>
+      <header className="topbar">
+        <h2>Uptime Monitor</h2>
+        <Link to="/incidents">View incidents →</Link>
+      </header>
 
       <div className="stats">
         <div className="card stat"><h1>{monitors.length}</h1><p>Total</p></div>
